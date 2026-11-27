@@ -37,14 +37,14 @@ class Warehouse:
         self,
         lane_depth: int,
         num_of_rack_level: int,
-        aspect_ratio: int
+        aspect_ratio: float
         ) -> None:
         """Initialise the parameters for the optimisation problem
 
-        Args:dic = yaml.safe_dump(fin_dic,f)
+        Args:
             lane_depth (int): Number of pallets of a rack
             num_of_rack_level (int): number of levels in the rack (vertical)
-            aspect_ration (int): ratio of width to the depth of the warehouse
+            aspect_ratio (float): ratio of depth to length of the warehouse (y = x * aspect_ratio)
         """
         self.lane_depth = lane_depth
         self.num_of_rack_level = num_of_rack_level
@@ -58,7 +58,8 @@ class Warehouse:
         self.area = self.compute_area()
         self.x = (self.area / self.aspect_ratio)**(1/2) # warehouse length
         self.y = (self.area * self.aspect_ratio)**(1/2) # warehouse depth
-        self.num_of_racks = self.num_racks_with_warehouse_depth // self.y
+        # at least one rack; 0 racks would divide by zero in compute_horizantal_cost
+        self.num_of_racks = max(1, self.num_racks_with_warehouse_depth // self.y)
         
     def get_warehouse_params(self) -> dict:
         """Get the warehouse parameters
